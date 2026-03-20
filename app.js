@@ -25,12 +25,15 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 
 
-mongoose.connect('mongodb://localhost:27017/NNPTUD-C6');
+mongoose.connect('mongodb+srv://heyimedward_db_user:Ec6ssbIrqExeQN3N@cluster0.hro4kti.mongodb.net/NNPTUD-C6?retryWrites=true&w=majority');
 mongoose.connection.on('connected', function () {
-  console.log("connected");
+  console.log("MongoDB Atlas connected");
 })
 mongoose.connection.on('disconnected', function () {
-  console.log("disconnected");
+  console.log("MongoDB disconnected");
+})
+mongoose.connection.on('error', function (err) {
+  console.log("Connection error:", err);
 })
 
 app.use('/', require('./routes/index'));
@@ -39,6 +42,7 @@ app.use('/api/v1/auth', require('./routes/auth'));
 app.use('/api/v1/roles', require('./routes/roles'));
 app.use('/api/v1/products', require('./routes/products'))
 app.use('/api/v1/categories', require('./routes/categories'))
+app.use('/api/v1/inventories', require('./routes/inventories'))
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));

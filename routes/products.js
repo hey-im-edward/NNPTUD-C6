@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 let slugify = require('slugify')
 let productSchema = require('../schemas/products')
+let inventoryController = require('../controllers/inventories');
 //mongoose --- mongoDB
 
 /* GET users listing. */
@@ -65,8 +66,12 @@ router.post('/', async function (req, res, next) {
       category: req.body.categoryId,
       images: req.body.images
     })
-    await newObj.save()
-    res.send(newObj);
+    let savedProduct = await newObj.save()
+    
+    // Automatically create inventory for this product
+    await inventoryController.CreateInventory(savedProduct._id);
+    
+    res.send(savedProduct);
   } catch (error) {
     res.status(404).send(error.message);
   }
@@ -100,7 +105,10 @@ router.put('/:id', async function (req, res, next) {
     res.status(404).send({
       message: "ID NOT FOUND"
     })
-  }
+  }// Delete corresponding inventory
+    await inventoryController.DeleteInventory(req.params.id);
+    
+    
 })
 router.delete('/:id', async function (req, res, next) {
   try {
